@@ -1,0 +1,49 @@
+{
+    "name": "ozankurt/laravel-notify3",
+    "description": "Laravel companion for @ozankurt/notify3: flash toasts from PHP, show them on the next page, validation errors as a toast, Livewire events, and self-hosted assets.",
+    "type": "library",
+    "homepage": "https://github.com/OzanKurt/laravel-notify3",
+    "license": "MIT",
+    "authors": [
+        { "name": "Ozan Kurt" }
+    ],
+    "keywords": ["laravel", "notify3", "toast", "toastr", "sweetalert", "notification", "flash", "livewire"],
+    "require": {
+        "php": "^8.2",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/http": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/routing": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/session": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/translation": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/view": "^11.0 || ^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "pestphp/pest": "^3.0 || ^4.0"
+    },
+    "autoload": {
+        "psr-4": { "OzanKurt\\Notify3\\": "src/" },
+        "files": ["src/helpers.php"]
+    },
+    "autoload-dev": {
+        "psr-4": { "OzanKurt\\Notify3\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["OzanKurt\\Notify3\\Notify3ServiceProvider"],
+            "aliases": { "Notify3": "OzanKurt\\Notify3\\Facades\\Notify3" }
+        }
+    },
+    "scripts": {
+        "test": "pest"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
