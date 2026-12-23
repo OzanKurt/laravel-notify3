@@ -6,7 +6,8 @@ use Illuminate\Contracts\Session\Session;
 
 /**
  * Collects toasts in the session; @notify3Scripts shows them on the next page that renders it.
- * Options are notify3's toast options (title, message, duration, position, id...). Messages are shown as text.
+ * Options are notify3's toast options (title, message, duration, position, id...). `message` and `title` are shown as
+ * text; the `html` and `iconHtml` options are inserted as raw HTML, so never fill them from user input.
  */
 class Notifier
 {

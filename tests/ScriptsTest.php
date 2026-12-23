@@ -18,6 +18,17 @@ it('adds a theme and compat layers after the global build, blocking when compat 
     expect($html)->toContain('/vendor/notify3/bootstrap5.css?v=')->toContain('notify3.compat.swal.js')->toContain('notify3.compat.toastr.js')->not->toContain('defer');
     expect(strpos($html, 'notify3.global.js'))->toBeLessThan(strpos($html, 'notify3.compat.swal.js'));
     expect(Blade::render("@notify3Scripts('../x', ['../evil'])"))->not->toContain('evil')->not->toContain('../x');
+    // A misspelt layer would 404 and, as a blocking tag, hold up rendering.
+    expect(Blade::render("@notify3Scripts(null, ['sweetalert'])"))->not->toContain('sweetalert')->toContain('defer');
+});
+
+it('puts the Vite CSP nonce on every tag', function () {
+    $vite = new \Illuminate\Foundation\Vite();
+    $vite->useCspNonce('abc123');
+    app()->instance(\Illuminate\Foundation\Vite::class, $vite);
+    Notify3::success('Hi');
+    $html = Blade::render("@notify3Scripts('bootstrap5', ['swal'])");
+    expect(substr_count($html, 'nonce="abc123"'))->toBe(5);
 });
 
 it('turns flashed toasts into an inline script once, escaped for a script element', function () {

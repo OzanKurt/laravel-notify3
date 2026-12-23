@@ -23,7 +23,8 @@ composer require ozankurt/laravel-notify3
 - Themes: `bootstrap4`, `bootstrap5` (loaded after `notify3.css`). Without one, notify3 follows the page's `--color-*` tokens and `color-scheme`.
 - Compat layers: `swal` (sets `window.Swal`) and `toastr` (sets `window.toastr`), loaded after `notify3.global.js`. Without them the script tag is `defer`. With any compat layer every tag blocks, so inline calls such as `<script>toastr.success('Hi')</script>` find the global: place `@notify3Scripts` before those calls (and after jQuery if the page uses `$.notify3`).
 - The package serves the files in `resources/dist` under `/vendor/notify3` (`config/notify3.php`, `assets.route`), with a year-long cache for versioned URLs. To serve them as static files instead, run `php artisan vendor:publish --tag=notify3-assets`: they land in `public/vendor/notify3`, the same URL, and `?v=` follows the copy's modification time. Re-run it with `--force` after upgrading. `assets.url` serves them from somewhere else; `assets.route => null` drops the route.
-- With a CSP nonce set through Laravel's Vite integration (`Vite::useCspNonce()`), the inline script carries it.
+- With a CSP nonce set through Laravel's Vite integration (`Vite::useCspNonce()`), every tag the directive prints carries it.
+- Unknown theme or compat names are ignored.
 
 ## Flashing toasts
 
@@ -42,7 +43,7 @@ notify3()->info('Hello');                // the notifier itself
 return redirect()->route('profile');
 ```
 
-Toasts are flashed, so they survive the redirect, and show on the next page that renders `@notify3Scripts` (the same page when you render a view instead of redirecting). The options array takes any notify3 toast option (`title`, `message`, `type`, `duration`, `position`, `id`, `progress`, `closeButton`...). Messages are shown as text; `html` is used only when you pass it, and only for markup you trust.
+Toasts are flashed, so they survive the redirect, and show on the next page that renders `@notify3Scripts` (the same page when you render a view instead of redirecting). The options array takes any notify3 toast option (`title`, `message`, `type`, `duration`, `position`, `id`, `progress`, `closeButton`...). Messages and titles are shown as text. The `html` and `iconHtml` options are inserted as raw HTML: pass them only with markup you wrote, never with request data (so not `Notify3::success($m, null, $request->all())`).
 
 The `Notify3` alias is registered by package discovery, so `Notify3::success()` also works without the `use` line.
 
@@ -66,7 +67,7 @@ $this->dispatch('notify3', type: 'success', message: 'Saved', title: 'Profile');
 $this->dispatchBrowserEvent('notify3', ['type' => 'success', 'message' => 'Saved']);
 ```
 
-Payload: `{ type?: 'success' | 'error' | 'warning' | 'info' | 'loading', message?: string, title?: string, ...any notify3 toast option }`. An array whose first item is that object (positional Livewire parameters) works too. From plain JavaScript: `window.dispatchEvent(new CustomEvent('notify3', { detail: { type: 'info', message: 'Hi' } }))`.
+Payload: `{ type?: 'success' | 'error' | 'warning' | 'info' | 'loading', message?: string, title?: string, ...any notify3 toast option }`. `html` and `iconHtml` are dropped from events, since they can carry user data. An array whose first item is that object (positional Livewire parameters) works too. From plain JavaScript: `window.dispatchEvent(new CustomEvent('notify3', { detail: { type: 'info', message: 'Hi' } }))`.
 
 `Notify3::success()` inside a Livewire action flashes to the session like anywhere else, so it shows after a redirect (`$this->redirect(...)`); for a toast on the current page, dispatch the event.
 

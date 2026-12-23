@@ -55,14 +55,18 @@ class Notify3ServiceProvider extends ServiceProvider
 
             return e(rtrim($base, '/').'/'.$file.'?v='.$v);
         };
-        $html = '<link rel="stylesheet" href="'.$url('notify3.css').'">';
-        if ($theme !== null && preg_match('/^[a-z0-9-]+$/', $theme)) {
-            $html .= '<link rel="stylesheet" href="'.$url($theme.'.css').'">';
+        // A nonce-based CSP ('strict-dynamic') ignores 'self', so every tag carries the nonce, not only the inline script.
+        $nonce = static::nonce();
+        $n = $nonce ? ' nonce="'.e($nonce).'"' : '';
+        $html = '<link rel="stylesheet" href="'.$url('notify3.css').'"'.$n.'>';
+        if ($theme !== null && in_array($theme, ['bootstrap4', 'bootstrap5'], true)) {
+            $html .= '<link rel="stylesheet" href="'.$url($theme.'.css').'"'.$n.'>';
         }
-        $compat = array_filter($compat, fn ($c) => is_string($c) && preg_match('/^[a-z]+$/', $c));
+        // Unknown names would print a script tag that 404s and, without defer, blocks rendering.
+        $compat = array_values(array_intersect(['swal', 'toastr'], $compat));
         $defer = $compat === [] ? ' defer' : '';
         foreach (['notify3.global', ...array_map(fn ($c) => 'notify3.compat.'.$c, $compat)] as $file) {
-            $html .= '<script src="'.$url($file.'.js').'"'.$defer.'></script>';
+            $html .= '<script src="'.$url($file.'.js').'"'.$defer.$n.'></script>';
         }
 
         return $html.static::flashed();
